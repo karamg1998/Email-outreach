@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Outreach Tool</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      padding: 40px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h3 {
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-top: 6px;
+    }
+
+    textarea {
+      min-height: 160px;
+      resize: vertical;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 18px;
+      font-size: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .jd-btn {
+      background-color: #2563eb;
+    }
+
+    .cold-btn {
+      background-color: #059669;
+    }
+
+    button:disabled {
+      background-color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .response-container {
+      max-width: 1100px;
+      margin: 30px auto 0;
+    }
+
+    .response {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<h2>AI Outreach Generator</h2>
+
+<div class="grid">
+
+  <!-- JD BASED CARD -->
+  <div class="card">
+    <h3>JD / LinkedIn Post Email</h3>
+
+    <label>Job Post / JD</label>
+    <textarea
+      id="jobPost"
+      placeholder="Paste job description or LinkedIn post here..."
+    ></textarea>
+
+    <button class="jd-btn" id="jdBtn" onclick="sendJD()">
+      Send JD-Based Email
+    </button>
+  </div>
+
+  <!-- COLD EMAIL CARD -->
+  <div class="card">
+    <h3>Cold Email (Email Only)</h3>
+
+    <label>Recruiter / HR Email</label>
+    <input
+      type="email"
+      id="coldEmail"
+      placeholder="anand@company.com"
+    />
+
+    <button class="cold-btn" id="coldBtn" onclick="sendColdEmail()">
+      Send Cold Email
+    </button>
+  </div>
+
+</div>
+
+<!-- RESPONSE -->
+<div class="response-container">
+  <label><strong>API Response</strong></label>
+  <div id="response" class="response">No response yet.</div>
+</div>
+
+<script>
+  const responseDiv = document.getElementById("response");
+
+  async function sendJD() {
+    const jobPost = document.getElementById("jobPost").value;
+    const btn = document.getElementById("jdBtn");
+
+    if (!jobPost.trim()) {
+      alert("Please paste a job post.");
+      return;
+    }
+
+    btn.disabled = true;
+    responseDiv.textContent = "Generating JD-based email...";
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/insert/job_post", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          job: jobPost,
+        })
+      });
+
+      if (!res.ok) throw new Error("API request failed");
+
+      const data = await res.json();
+      responseDiv.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      responseDiv.textContent = "Error: " + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function sendColdEmail() {
+    const email = document.getElementById("coldEmail").value;
+    const btn = document.getElementById("coldBtn");
+
+    if (!email.trim()) {
+      alert("Please enter an email.");
+      return;
+    }
+
+    btn.disabled = true;
+    responseDiv.textContent = "Generating cold email...";
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/instant/mail_sender", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+
+      if (!res.ok) throw new Error("API request failed");
+
+      const data = await res.json();
+      responseDiv.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      responseDiv.textContent = "Error: " + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+
+</body>
+</html>
