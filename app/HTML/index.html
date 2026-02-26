@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AI Outreach Automation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  h1 {
+    margin-bottom: 25px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .health-container {
+    margin-bottom: 30px;
+  }
+
+  .health-btn {
+    padding: 12px 28px;
+    font-size: 15px;
+    border: none;
+    border-radius: 30px;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.3s ease;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+  }
+
+  .health-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+  }
+
+  .grid {
+    width: 100%;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    transition: 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+  }
+
+  .card h3 {
+    margin-bottom: 15px;
+    font-weight: 500;
+  }
+
+  label {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+
+  input, textarea {
+    width: 100%;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+  }
+
+  textarea {
+    min-height: 150px;
+    resize: vertical;
+  }
+
+  button.action-btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s ease;
+  }
+
+  .jd-btn {
+    background: #3b82f6;
+    color: white;
+  }
+
+  .cold-btn {
+    background: #10b981;
+    color: white;
+  }
+
+  .action-btn:hover {
+    opacity: 0.85;
+  }
+
+  .response-container {
+    margin-top: 35px;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .response-box {
+    margin-top: 10px;
+    padding: 18px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 12px;
+    white-space: pre-wrap;
+    font-size: 14px;
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<h1>AI Outreach Automation</h1>
+
+<!-- HEALTH BUTTON CENTER -->
+<div class="health-container">
+  <button class="health-btn" id="healthBtn" onclick="Health()">
+    Test Health API
+  </button>
+</div>
+
+<!-- TWO PARALLEL CARDS -->
+<div class="grid">
+
+  <div class="card">
+    <h3>JD / LinkedIn Post Email</h3>
+    <label>Paste Job Description</label>
+    <textarea id="jobPost" placeholder="Paste job description here..."></textarea>
+    <button class="action-btn jd-btn" id="jdBtn" onclick="sendJD()">
+      Generate & Send Email
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Instant Cold Email</h3>
+    <label>Recruiter Email</label>
+    <input type="email" id="coldEmail" placeholder="hr@company.com"/>
+    <button class="action-btn cold-btn" id="coldBtn" onclick="sendColdEmail()">
+      Send Cold Email
+    </button>
+  </div>
+
+</div>
+
+<!-- RESPONSE -->
+<div class="response-container">
+  <h3>API Response</h3>
+  <div id="response" class="response-box">No response yet.</div>
+</div>
+
+<script>
+const responseDiv = document.getElementById("response");
+
+async function Health() {
+  const btn = document.getElementById("healthBtn");
+  btn.disabled = true;
+  responseDiv.textContent = "Checking Health...";
+
+  try {
+    const res = await fetch("http://127.0.0.1:8000/health");
+    const data = await res.json();
+    responseDiv.textContent = JSON.stringify(data, null, 2);
+  } catch (err) {
+    responseDiv.textContent = "Error: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function sendJD() {
+  const jobPost = document.getElementById("jobPost").value;
+  const btn = document.getElementById("jdBtn");
+
+  if (!jobPost.trim()) {
+    alert("Please paste a job post.");
+    return;
+  }
+
+  btn.disabled = true;
+  responseDiv.textContent = "Generating JD-based email...";
+
+  try {
+    const res = await fetch("http://127.0.0.1:8000/insert/job_post", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ job: jobPost })
+    });
+
+    const data = await res.json();
+    responseDiv.textContent = JSON.stringify(data, null, 2);
+  } catch (err) {
+    responseDiv.textContent = "Error: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function sendColdEmail() {
+  const email = document.getElementById("coldEmail").value;
+  const btn = document.getElementById("coldBtn");
+
+  if (!email.trim()) {
+    alert("Please enter an email.");
+    return;
+  }
+
+  btn.disabled = true;
+  responseDiv.textContent = "Sending cold email...";
+
+  try {
+    const res = await fetch("http://127.0.0.1:8000/instant/mail_sender", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email })
+    });
+
+    const data = await res.json();
+    responseDiv.textContent = JSON.stringify(data, null, 2);
+  } catch (err) {
+    responseDiv.textContent = "Error: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+
+</body>
+</html>
